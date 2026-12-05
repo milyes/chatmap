@@ -6,202 +6,122 @@
   <title>MapChat Algérie • GEMINI ENGINE 20.7 PRO</title>
   <script src="certs.js"></script>
   <style>
-    body { margin: 0; font-family: system-ui, sans-serif; background: #090d12; color: #e6edf3; display: flex; flex-direction: column; height: 100vh; }
-    header { background: #161b22; padding: 12px 16px; border-bottom: 1px solid #30363d; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
-    .badge { background: linear-gradient(90deg, #1f6feb, #238636); color: #fff; padding: 4px 10px; border-radius: 4px; font-size: 11px; font-weight: bold; }
-    button, a.btn { background: #21262d; color: #c9d1d9; border: 1px solid #30363d; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-size: 12px; text-decoration: none; display: inline-block; }
-    button:hover, a.btn:hover { background: #30363d; }
-    main { flex: 1; display: grid; grid-template-columns: 1fr 1.2fr; gap: 10px; padding: 10px; overflow: hidden; }
-    .panel { background: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 12px; display: flex; flex-direction: column; overflow: hidden; }
-    #map-box { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #0d1117; border-radius: 6px; text-align: center; padding: 16px; }
-    #cli-output { flex: 1; background: #010409; color: #3fb950; font-family: monospace; padding: 12px; overflow-y: auto; border-radius: 6px; font-size: 13px; white-space: pre-wrap; line-height: 1.45; }
-    #cli-input { margin-top: 8px; background: #0d1117; border: 1px solid #30363d; color: #fff; padding: 10px; font-family: monospace; border-radius: 4px; }
-    #zt-lock { position: fixed; inset: 0; background: #010409; z-index: 9999; display: flex; align-items: center; justify-content: center; }
-    .lock-card { border: 1px solid #30363d; background: #161b22; padding: 28px; border-radius: 10px; text-align: center; max-width: 340px; }
-    .lock-card input { width: 100%; box-sizing: border-box; padding: 10px; margin: 12px 0; background: #0d1117; border: 1px solid #30363d; color: #fff; text-align: center; font-size: 18px; border-radius: 6px; }
-    @media (max-width: 768px) { main { grid-template-columns: 1fr; } }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #070709; color: #f8fafc; display: flex; flex-direction: column; min-height: 100vh; }
+    header { background: #0f172a; border-bottom: 1px solid #1e293b; padding: 12px 16px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+    .badge { background: #10b981; color: #052e16; padding: 3px 10px; border-radius: 6px; font-size: 11px; font-weight: 800; }
+    .toolbar { display: flex; gap: 8px; flex-wrap: wrap; width: 100%; margin-top: 6px; }
+    .btn { background: #1e293b; color: #e2e8f0; border: 1px solid #334155; padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; text-decoration: none; }
+    .btn-gold { border-color: #D4AF37; color: #D4AF37; }
+    .card { background: #0f172a; border: 1px solid #1e293b; border-radius: 12px; margin: 12px 16px; padding: 14px; }
+    .terminal { background: #05080f; border: 1px solid #1e293b; border-radius: 8px; padding: 12px; font-family: ui-monospace, monospace; font-size: 13px; height: 260px; overflow-y: auto; line-height: 1.5; }
+    .sys { color: #38bdf8; } .ok { color: #34d399; } .err { color: #f87171; } .ai { color: #fde047; white-space: pre-wrap; }
+    .cli-input { display: flex; gap: 8px; margin-top: 10px; }
+    .cli-input input { flex: 1; background: #05080f; border: 1px solid #334155; color: #fff; padding: 10px; border-radius: 8px; font-family: ui-monospace, monospace; }
+    .cli-input button { background: #0284c7; color: #fff; border: none; padding: 0 16px; border-radius: 8px; font-weight: 700; cursor: pointer; }
   </style>
 </head>
 <body>
-  <div id="zt-lock">
-    <div class="lock-card">
-      <div class="badge">GEMINI ENGINE 20.7 PRO</div>
-      <h3 style="margin:12px 0 4px 0;">NETSECUREPRO IA • FINAL</h3>
-      <p style="font-size:12px;color:#8b949e;margin:0;">Code d'accès (APP_PASSCODE)</p>
-      <input id="zt-pin" type="password" placeholder="••••" maxlength="8" />
-      <button id="zt-btn" style="width:100%;background:#238636;color:#fff;font-weight:bold;padding:10px;">ACTIVER LE NOYAU</button>
-      <div id="zt-err" style="color:#f85149;font-size:12px;margin-top:8px;display:none;">Accès refusé : code invalide</div>
-    </div>
-  </div>
-
   <header>
-    <div style="display:flex;align-items:center;gap:10px;">
-      <strong id="app-title">MapChat Algérie 🇩🇿</strong>
-      <span class="badge">GEMINI 20.7 PRO</span>
-    </div>
-    <div style="display:flex;gap:6px;flex-wrap:wrap;">
-      <a class="btn" href="certification.html">🏅 Portail Certificats</a>
-      <button onclick="setApiKey()">🔑 Clé API</button>
-      <button onclick="toggleLang()">🌐 AR / FR</button>
+    <div><strong>MapChat Algérie 🇩🇿</strong> <span class="badge">GEMINI 20.7 PRO</span></div>
+    <div class="toolbar">
+      <a href="certification.html" class="btn">🏅 Portail Certificats</a>
+      <button class="btn btn-gold" onclick="setApiKey()">🔑 Clé API (<span id="keyStatus">Non définie</span>)</button>
+      <button class="btn" onclick="toggleLang()">🌐 AR / FR</button>
     </div>
   </header>
 
-  <main>
-    <section class="panel">
-      <strong id="map-header" style="margin-bottom:8px;">Carte Vectorielle Algérie (58 Wilayas)</strong>
-      <div id="map-box">
-        <svg width="160" height="160" viewBox="0 0 200 200">
-          <polygon points="85,20 140,25 165,80 145,150 95,180 45,130 35,70" fill="#1f6feb22" stroke="#38bdf8" stroke-width="2" />
-          <circle cx="95" cy="32" r="5" fill="#3fb950" />
-        </svg>
-        <p id="wilaya-display" style="margin:12px 0 4px 0;">📍 Wilaya active : <strong>16 - Alger</strong></p>
-        <small style="color:#8b949e;">Commande CLI : <code>cert Zoubirou</code> pour vérifier un certificat</small>
-      </div>
-    </section>
+  <div class="card">
+    <div style="font-weight:700;margin-bottom:8px;">📍 Wilaya active : <span id="activeWilaya" style="color:#38bdf8;">16 - Alger</span></div>
+    <div style="font-size:12px;color:#94a3b8;">Commandes : <code>ask &lt;question&gt;</code> • <code>wilaya &lt;nom&gt;</code> • <code>cert Zoubirou</code> • <code>clear</code></div>
+  </div>
 
-    <section class="panel">
-      <strong style="margin-bottom:8px;">Console AI23N • GEMINI ENGINE 20.7 PRO</strong>
-      <div id="cli-output">[SYSTEM] Noyau GEMINI ENGINE 20.7 PRO chargé (APP_PASSCODE=1776).
-[MODULE] Portail Certification BUILD 2025 connecté.
-Tapez 'help' pour la liste des commandes (ex: cert Zoubirou).</div>
-      <input id="cli-input" type="text" placeholder="Entrez une commande (ex: cert Zoubirou, portal, help)..." onkeydown="handleCli(event)" />
-    </section>
-  </main>
+  <div class="card" style="flex:1;display:flex;flex-direction:column;">
+    <div style="font-weight:700;margin-bottom:8px;">Console AI23N • GEMINI 2.5 FLASH DIRECT</div>
+    <div id="term" class="terminal">
+      <div class="sys">[SYSTEM] Noyau GEMINI ENGINE 20.7 PRO chargé (APP_PASSCODE=1776).</div>
+      <div class="ok">[READY] Cliquez sur « Clé API » puis tapez : ask Top 3 sites à Alger</div>
+    </div>
+    <div class="cli-input">
+      <input id="cmd" type="text" placeholder="ask Monuments d'Oran..." onkeydown="if(event.key==='Enter') run()" />
+      <button onclick="run()">Exécuter</button>
+    </div>
+  </div>
 
   <script>
-    const PASSCODE = "1776";
-    const ENGINE_NAME = "GEMINI ENGINE 20.7 PRO";
-    let currentLang = "fr";
-    let activeWilaya = "16 - Alger";
-    let geminiKey = localStorage.getItem("GEMINI_API_KEY") || "";
-
-    const unlock = () => {
-      const val = document.getElementById("zt-pin").value;
-      const valid = (typeof AndroidBridge !== "undefined") ? AndroidBridge.verifyPasscode(val) : (val === PASSCODE);
-      if (valid) {
-        sessionStorage.setItem("ai23n_auth_207", "true");
-        document.getElementById("zt-lock").style.display = "none";
-      } else {
-        document.getElementById("zt-err").style.display = "block";
-      }
-    };
-
-    if (sessionStorage.getItem("ai23n_auth_207") === "true") {
-      document.getElementById("zt-lock").style.display = "none";
+    let lang = 'FR';
+    function updateKeyStatus() {
+      const k = sessionStorage.getItem('GEMINI_API_KEY');
+      document.getElementById('keyStatus').textContent = k ? 'Active ✓' : 'Non définie';
     }
-    document.getElementById("zt-btn").onclick = unlock;
-    document.getElementById("zt-pin").onkeydown = (e) => { if (e.key === "Enter") unlock(); };
-
-    const out = document.getElementById("cli-output");
-    const input = document.getElementById("cli-input");
-    const log = (msg) => { out.textContent += "\n" + msg; out.scrollTop = out.scrollHeight; };
-
     function setApiKey() {
-      const k = prompt("Clé API Google Gemini :", geminiKey);
-      if (k !== null) {
-        geminiKey = k.trim();
-        localStorage.setItem("GEMINI_API_KEY", geminiKey);
-        log("[CONFIG] Clé API enregistrée.");
+      const current = sessionStorage.getItem('GEMINI_API_KEY') || '';
+      const key = prompt('Collez votre clé API Google Gemini (AIza...) :', current);
+      if (key !== null) {
+        if (key.trim()) sessionStorage.setItem('GEMINI_API_KEY', key.trim());
+        else sessionStorage.removeItem('GEMINI_API_KEY');
+        updateKeyStatus();
       }
     }
-
-    function toggleLang(force) {
-      currentLang = force || (currentLang === "fr" ? "ar" : "fr");
-      document.documentElement.dir = currentLang === "ar" ? "rtl" : "ltr";
-      document.documentElement.lang = currentLang;
-      document.getElementById("app-title").textContent = currentLang === "ar" ? "خريطة الدردشة الجزائر 🇩🇿" : "MapChat Algérie 🇩🇿";
-      document.getElementById("map-header").textContent = currentLang === "ar" ? "الخريطة التفاعلية (58 ولاية)" : "Carte Vectorielle Algérie (58 Wilayas)";
-      log(`[LANG] Bascule LTR/RTL : ${currentLang.toUpperCase()}`);
+    function toggleLang() {
+      lang = (lang === 'FR') ? 'AR' : 'FR';
+      document.dir = (lang === 'AR') ? 'rtl' : 'ltr';
+      log('[LANG] Mode basculé : ' + lang, 'sys');
     }
-
-    async function runGeminiEngine(promptText) {
-      if (!geminiKey) {
-        log("[ENGINE-ERR] Clé API manquante. Utilisez 'key <votre_cle>' ou le bouton '🔑 Clé API'.");
+    function log(text, cls = '') {
+      const t = document.getElementById('term');
+      const d = document.createElement('div');
+      if (cls) d.className = cls;
+      d.textContent = text;
+      t.appendChild(d);
+      t.scrollTop = t.scrollHeight;
+    }
+    async function askGemini(question) {
+      const apiKey = sessionStorage.getItem('GEMINI_API_KEY');
+      if (!apiKey) {
+        log('[ERREUR] Aucune clé API configurée. Cliquez sur le bouton jaune « Clé API » en haut.', 'err');
         return;
       }
-      log(`[${ENGINE_NAME}] Analyse en cours...`);
+      log('[GEMINI-2.5-FLASH] Analyse géospatiale en cours...', 'sys');
       try {
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-pro:generateContent?key=${encodeURIComponent(geminiKey)}`;
-        const response = await fetch(url, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
+        const res = await fetch(`https://googleapis.com{encodeURIComponent(apiKey)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            contents: [{ parts: [{ text: `[Contexte: ${ENGINE_NAME} | Wilaya: ${activeWilaya} | Langue: ${currentLang}] ${promptText}` }] }]
+            contents: [{ parts: [{ text: `Tu es MapChat Algérie (NetSecurePro IA, langue: ${lang}). Réponds de façon concise et précise : ${question}` }] }]
           })
         });
-        const data = await response.json();
-        const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || JSON.stringify(data);
-        log(`\n[20.7 PRO] ${reply}\n`);
-      } catch (err) {
-        log(`[ENGINE-ERR] Échec : ${err.message}`);
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error?.message || 'Erreur API Gemini');
+        const reply = data.candidates?.[0]?.content?.parts?.[0]?.text || 'Aucune réponse.';
+        log(reply, 'ai');
+      } catch (e) {
+        log('[API ERROR] ' + e.message, 'err');
       }
     }
-
-    function handleCli(e) {
-      if (e.key !== "Enter") return;
-      const cmd = input.value.trim();
-      input.value = "";
-      if (!cmd) return;
-      log(`> ${cmd}`);
-
-      const parts = cmd.split(" ");
-      const verb = parts[0].toLowerCase();
-
-      switch (verb) {
-        case "help":
-          log("Commandes disponibles :\n  cert <nom|id>   -> Vérifier un certificat BUILD 2025\n  portal          -> Ouvrir le portail Web de certification\n  ai <question>   -> Interroger GEMINI ENGINE 20.7 PRO\n  key <api_key>   -> Enregistrer la clé API Gemini\n  wilaya <nom/id> -> Sélectionner une wilaya\n  lang fr|ar      -> Basculer Français / Arabe\n  status          -> État du système\n  clear           -> Effacer la console");
-          break;
-        case "cert": {
-          const query = parts.slice(1).join(" ");
-          if (!query) {
-            log("[CERT-ERR] Usage : cert <nom | ID | hash QR> (ex: cert Zoubirou)");
-            break;
-          }
-          const cert = window.verifyCertificate(query);
-          if (cert) {
-            log(`✅ [CERTIFICAT VALIDE — BUILD 2025]\n  • Titulaire : ${cert.holder}\n  • Statut    : ${cert.status}\n  • Programme : ${cert.program}\n  • ID / Hash : ${cert.id} (${cert.hash})\n  • Émetteur  : ${cert.issuer}\n  • Portail   : ${cert.portal}`);
-          } else {
-            log(`❌ [CERT-ERR] Aucun certificat trouvé pour "${query}".`);
-          }
-          break;
-        }
-        case "portal":
-          window.location.href = "certification.html";
-          break;
-        case "clear":
-          out.textContent = "[SYSTEM] Console réinitialisée.";
-          break;
-        case "key":
-          if (parts[1]) {
-            geminiKey = parts[1];
-            localStorage.setItem("GEMINI_API_KEY", geminiKey);
-            log("[CONFIG] Clé enregistrée.");
-          } else {
-            setApiKey();
-          }
-          break;
-        case "wilaya":
-          activeWilaya = parts.slice(1).join(" ") || "16 - Alger";
-          document.getElementById("wilaya-display").innerHTML = `📍 Wilaya active : <strong>${activeWilaya}</strong>`;
-          log(`[MAP] Wilaya active : ${activeWilaya}`);
-          break;
-        case "lang":
-          if (parts[1] === "fr" || parts[1] === "ar") toggleLang(parts[1]);
-          else log("[ERR] Usage : lang fr | lang ar");
-          break;
-        case "status":
-          log(`[STATUS] Moteur: ${ENGINE_NAME} | Passcode: 1776 | Registre Certificats: ${window.NETSECURE_REGISTRY.length} actif(s)`);
-          break;
-        case "ai": {
-          const q = parts.slice(1).join(" ");
-          if (q) runGeminiEngine(q);
-          else log("[ERR] Usage : ai <question>");
-          break;
-        }
-        default:
-          runGeminiEngine(cmd);
+    function run() {
+      const inp = document.getElementById('cmd');
+      const val = inp.value.trim();
+      if (!val) return;
+      inp.value = '';
+      log('ai23n@dz:~$ ' + val, 'sys');
+      const [cmd, ...rest] = val.split(' ');
+      const arg = rest.join(' ');
+      if (cmd.toLowerCase() === 'ask') {
+        askGemini(arg || 'Présente la Casbah d’Alger');
+      } else if (cmd.toLowerCase() === 'wilaya') {
+        document.getElementById('activeWilaya').textContent = arg || '16 - Alger';
+        log('[GPS] Wilaya centrée : ' + (arg || '16 - Alger'), 'ok');
+      } else if (cmd.toLowerCase() === 'cert') {
+        const c = window.verifyCertificate ? window.verifyCertificate(arg || 'Zoubirou') : null;
+        log(c ? `[CERTIFIÉ] ${c.holder} • ${c.id} • ${c.program}` : '[ERREUR] Introuvable', c ? 'ok' : 'err');
+      } else if (cmd.toLowerCase() === 'clear') {
+        document.getElementById('term').innerHTML = '';
+      } else {
+        askGemini(val);
       }
     }
+    updateKeyStatus();
   </script>
 </body>
 </html>

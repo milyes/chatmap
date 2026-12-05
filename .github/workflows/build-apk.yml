@@ -1,0 +1,35 @@
+name: Build MapChat Android APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer le dépôt
+        uses: actions/checkout@v4
+
+      - name: Configurer JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Configurer Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Générer le Gradle Wrapper et compiler l'APK Debug
+        working-directory: android-webview
+        run: |
+          gradle wrapper --gradle-version 8.5
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Publier l'APK comme Artifact téléchargeable
+        uses: actions/upload-artifact@v4
+        with:
+          name: MapChat-Algeria-20.7-Pro-APK
+          path: android-webview/app/build/outputs/apk/debug/*.apk
