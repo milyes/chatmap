@@ -12,6 +12,7 @@ import {
   CalendarCheck,
   Navigation,
   UtensilsCrossed,
+  RotateCcw,
 } from 'lucide-react';
 import { ChatMessage, PlaceItem, AssistantRole } from '../types';
 import { PlaceCard } from './PlaceCard';
@@ -149,15 +150,31 @@ export const ChatThread: React.FC<ChatThreadProps> = ({
                 {!isUser && (
                   <div className="mt-2.5 pt-2 border-t border-slate-100 flex items-center justify-between gap-2 text-[10px] text-slate-400">
                     <div className="flex flex-wrap items-center gap-1.5">
-                      {msg.modelUsed && (
-                        <span className="font-mono bg-slate-100 px-1.5 py-0.5 rounded text-slate-600">
-                          {msg.modelUsed}
-                        </span>
+                      {msg.isError && msg.retryPrompt ? (
+                        <button
+                          type="button"
+                          onClick={() => onSelectPrompt(msg.retryPrompt!)}
+                          disabled={isLoading}
+                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-rose-50 hover:bg-rose-100 text-rose-700 font-medium transition disabled:opacity-50"
+                        >
+                          <RotateCcw className="w-2.5 h-2.5" />
+                          <span>Retry request</span>
+                        </button>
+                      ) : (
+                        <>
+                          {msg.modelUsed && (
+                            <span className="font-mono bg-slate-100 px-1.5 py-0.5 rounded text-slate-600">
+                              {msg.modelUsed}
+                            </span>
+                          )}
+                          {msg.searchGrounded !== false && (
+                            <span className="inline-flex items-center gap-1 text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded">
+                              <Sparkles className="w-2.5 h-2.5 text-emerald-600" />
+                              Search Grounded
+                            </span>
+                          )}
+                        </>
                       )}
-                      <span className="inline-flex items-center gap-1 text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded">
-                        <Sparkles className="w-2.5 h-2.5 text-emerald-600" />
-                        Search Grounded
-                      </span>
                     </div>
                     <span>
                       {new Date(msg.timestamp).toLocaleTimeString([], {

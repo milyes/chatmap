@@ -4,6 +4,7 @@ import { InteractiveMap } from './components/InteractiveMap';
 import { ChatThread } from './components/ChatThread';
 import { ChatInput } from './components/ChatInput';
 import { ApiKeyModal } from './components/ApiKeyModal';
+import { ModuleMetadataModal } from './components/ModuleMetadataModal';
 import { ASSISTANT_ROLES, PRESET_LOCATIONS } from './data/roles';
 import { ChatMessage, PlaceItem, RouteInfo, AssistantRole, ModelId } from './types';
 import { Map as MapIcon, MessageSquare } from 'lucide-react';
@@ -28,6 +29,7 @@ export default function App() {
   // Google Maps API Key & Quota State
   const [mapsApiKey, setMapsApiKey] = useState<string>('');
   const [isKeyModalOpen, setIsKeyModalOpen] = useState<boolean>(false);
+  const [isMetadataModalOpen, setIsMetadataModalOpen] = useState<boolean>(false);
   const [gmpQuotaExceeded, setGmpQuotaExceeded] = useState<boolean>(false);
 
   // Mobile View Tab ('chat' | 'map')
@@ -154,6 +156,7 @@ export default function App() {
           text: friendlyMsg,
           timestamp: Date.now(),
           isError: true,
+          retryPrompt: text,
         };
         setMessages((prev) => [...prev, errorMsg]);
         return;
@@ -204,6 +207,7 @@ export default function App() {
         places: newPlaces,
         route: data.route || undefined,
         sources: data.sources || [],
+        searchGrounded: data.searchGrounded,
       };
       setMessages((prev) => [...prev, assistantMsg]);
     } catch (err: unknown) {
@@ -214,6 +218,7 @@ export default function App() {
         text: `Unable to reach the assistant service: ${errMsg}. Please try again.`,
         timestamp: Date.now(),
         isError: true,
+        retryPrompt: text,
       };
       setMessages((prev) => [...prev, errorMsg]);
     } finally {
@@ -271,6 +276,7 @@ export default function App() {
         onSelectModel={setSelectedModel}
         onResetChat={handleResetChat}
         onOpenSettings={() => setIsKeyModalOpen(true)}
+        onOpenMetadata={() => setIsMetadataModalOpen(true)}
         hasMapsKey={Boolean(mapsApiKey)}
       />
 
@@ -356,6 +362,12 @@ export default function App() {
         onClose={() => setIsKeyModalOpen(false)}
         currentKey={mapsApiKey}
         onSaveKey={handleSaveApiKey}
+      />
+
+      {/* Module Metadata & Seal Modal */}
+      <ModuleMetadataModal
+        isOpen={isMetadataModalOpen}
+        onClose={() => setIsMetadataModalOpen(false)}
       />
     </div>
   );

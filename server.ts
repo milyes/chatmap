@@ -1,8 +1,10 @@
 import express from "express";
+import fs from "fs/promises";
 import path from "path";
 import { createServer as createViteServer } from "vite";
 import { GoogleGenAI } from "@google/genai";
 import dotenv from "dotenv";
+import { validateMetadata } from "./src/utils/metadata";
 
 dotenv.config();
 
@@ -163,6 +165,53 @@ async function startServer() {
     });
   });
 
+  // Server-side Metadata validation endpoint
+  app.get("/api/metadata", async (req, res) => {
+    const source = req.query.source === "module" ? "module" : "portal";
+    const relativePath =
+      source === "module"
+        ? path.join("public", "assets", "aistudio", "METADATA_120fbe4b.json")
+        : path.join("public", "METADATA.json");
+    const fallbackDistPath =
+      source === "module"
+        ? path.join("dist", "assets", "aistudio", "METADATA_120fbe4b.json")
+        : path.join("dist", "METADATA.json");
+
+    try {
+      const candidatePaths = [
+        path.join(process.cwd(), relativePath),
+        path.join(process.cwd(), fallbackDistPath),
+      ];
+
+      let rawContent: string | null = null;
+      for (const filePath of candidatePaths) {
+        try {
+          rawContent = await fs.readFile(filePath, "utf-8");
+          break;
+        } catch {
+          // Try next path
+        }
+      }
+
+      if (rawContent === null) {
+        return res.status(404).json({
+          error: `Fichier de métadonnées introuvable (${relativePath}).`,
+        });
+      }
+
+      const parsed: unknown = JSON.parse(rawContent);
+      const validated = validateMetadata(parsed);
+      res.setHeader("Cache-Control", "no-store");
+      return res.json(validated);
+    } catch (err) {
+      const message =
+        err instanceof Error
+          ? err.message
+          : "Erreur de validation des métadonnées.";
+      return res.status(422).json({ error: message });
+    }
+  });
+
   // Chat endpoint
   app.post("/api/chat", async (req, res) => {
     try {
@@ -265,6 +314,7 @@ Ensure all coordinates are realistic and correspond to real-world locations. Nev
 
       let response: Awaited<ReturnType<typeof ai.models.generateContent>> | null = null;
       let modelUsed = primaryModel;
+      let searchGrounded = true;
       let lastError: unknown = null;
 
       for (const candidateModel of candidateModels) {
@@ -279,13 +329,14 @@ Ensure all coordinates are realistic and correspond to real-world locations. Nev
               },
             });
             modelUsed = candidateModel;
+            searchGrounded = true;
             break;
           } catch (err) {
             lastError = err;
             const parsedErr = parseGeminiError(err);
             const isRetryable = parsedErr.httpStatus === 429 || parsedErr.httpStatus === 503 || parsedErr.httpStatus === 500;
             if (isRetryable && attempt === 0) {
-              await sleep(750);
+              await sleep(1000);
               continue;
             }
             break;
@@ -295,6 +346,23 @@ Ensure all coordinates are realistic and correspond to real-world locations. Nev
         const parsedErr = parseGeminiError(lastError);
         if (parsedErr.httpStatus !== 429 && parsedErr.httpStatus !== 404) {
           break;
+        }
+      }
+
+      // If Google Search Grounding quota/tool caused 429, attempt standard Gemini generation once
+      if (!response && parseGeminiError(lastError).httpStatus === 429) {
+        try {
+          response = await ai.models.generateContent({
+            model: "gemini-3.1-flash-lite",
+            contents,
+            config: {
+              systemInstruction,
+            },
+          });
+          modelUsed = "gemini-3.1-flash-lite";
+          searchGrounded = false;
+        } catch (fallbackErr) {
+          lastError = fallbackErr;
         }
       }
 
@@ -333,13 +401,14 @@ Ensure all coordinates are realistic and correspond to real-world locations. Nev
         route,
         sources: uniqueSources,
         modelUsed,
+        searchGrounded,
       });
     } catch (error: unknown) {
       const parsed = parseGeminiError(error);
       let clientMessage = parsed.message;
 
       if (parsed.httpStatus === 429) {
-        console.warn("Chat API quota/rate limit (429):", parsed.apiStatus || "RESOURCE_EXHAUSTED");
+        console.warn("Chat API quota/rate limit (429):", parsed.apiStatus || "RESOURCE_EXHAUSTED", parsed.message);
         clientMessage =
           "Gemini API quota or rate limit exceeded (429 RESOURCE_EXHAUSTED). Wait a moment and retry, or select a billing-enabled API key in Settings > Secrets to increase your quota.";
       } else if (parsed.httpStatus === 403 || parsed.httpStatus === 400) {

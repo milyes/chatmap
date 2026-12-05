@@ -1,0 +1,23 @@
+{
+  "document_type": {
+    "fr": "Certificat numérique",
+    "en": "Digital Certificate"
+  },
+  "recipient_name": "Mohammed Ilyes Zoubirou",
+  "status": {
+    "code": "CERTIFIED",
+    "fr": "CERTIFIÉ",
+    "en": "Certified"
+  },
+  "event_program": "BUILD 2025 – Snowflake / NetSecurePro IA",
+  "issuing_organization": "NetSecurePro IA (Equipe NetSecurePro IA)",
+  "verification_url": "https://build2025-certification.netsecurepro.com",
+  "licenses_and_core": [
+    "NETSECUREPRO.CA",
+    "GEMIN CORE V7 PRO FINAL"
+  ],
+  "portal_description": {
+    "fr": "Portail officiel de vérification et de délivrance des certificats numériques BUILD 2025 – Snowflake / NetSecurePro IA, intégrant la licence NETSECUREPRO.CA et GEMIN CORE V7 PRO FINAL",
+    "en": "Official verification and issuance portal for BUILD 2025 – Snowflake / NetSecurePro IA digital certificates, integrating the NETSECUREPRO.CA license and GEMIN CORE V7 PRO FINAL"
+  }
+}

@@ -10,6 +10,7 @@ import {
   UtensilsCrossed,
   RotateCcw,
   Zap,
+  ShieldCheck,
 } from 'lucide-react';
 import { ASSISTANT_ROLES } from '../data/roles';
 import { AssistantRole, ModelId } from '../types';
@@ -21,6 +22,7 @@ interface HeaderProps {
   onSelectModel: (model: ModelId) => void;
   onResetChat: () => void;
   onOpenSettings: () => void;
+  onOpenMetadata: () => void;
   hasMapsKey: boolean;
 }
 
@@ -38,6 +40,7 @@ export const Header: React.FC<HeaderProps> = ({
   onSelectModel,
   onResetChat,
   onOpenSettings,
+  onOpenMetadata,
   hasMapsKey,
 }) => {
   return (
@@ -169,12 +172,23 @@ export const Header: React.FC<HeaderProps> = ({
           <RotateCcw className="w-4 h-4" />
         </button>
 
+        {/* Module Metadata / Seal */}
+        <button
+          type="button"
+          onClick={onOpenMetadata}
+          title="Module Metadata & Seal Verification"
+          className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 transition whitespace-nowrap shrink-0"
+        >
+          <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
+          <span className="hidden md:inline">Metadata</span>
+        </button>
+
         {/* Map Key / Settings */}
         <button
           type="button"
           onClick={onOpenSettings}
           title="Map & API Configuration"
-          className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-medium transition ${
+          className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border text-xs font-medium transition whitespace-nowrap shrink-0 ${
             hasMapsKey
               ? 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
               : 'border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100'
