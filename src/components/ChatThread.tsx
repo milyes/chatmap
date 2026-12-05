@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Markdown from 'react-markdown';
 import {
   Bot,
@@ -13,10 +13,13 @@ import {
   Navigation,
   UtensilsCrossed,
   RotateCcw,
+  Download,
+  Check,
 } from 'lucide-react';
 import { ChatMessage, PlaceItem, AssistantRole } from '../types';
 import { PlaceCard } from './PlaceCard';
 import { RouteCard } from './RouteCard';
+import { buildGpxFromPlaces, downloadGpxFile } from '../utils/gpx';
 
 export interface ChatThreadProps {
   messages: ChatMessage[];
@@ -45,10 +48,21 @@ export const ChatThread: React.FC<ChatThreadProps> = ({
   onAskFollowUp,
 }) => {
   const bottomRef = useRef<HTMLDivElement>(null);
+  const [exportedPlacesMsgId, setExportedPlacesMsgId] = useState<string | null>(null);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages, isLoading]);
+
+  const handleExportPlaces = (msgId: string, places: PlaceItem[]) => {
+    if (!places.length) return;
+    const gpx = buildGpxFromPlaces(places, `Lieux MapChat (${places.length})`);
+    downloadGpxFile(gpx, `mapchat-lieux-${places.length}`);
+    setExportedPlacesMsgId(msgId);
+    setTimeout(() => {
+      setExportedPlacesMsgId((prev) => (prev === msgId ? null : prev));
+    }, 1800);
+  };
 
   return (
     <div className="flex-1 overflow-y-auto p-4 space-y-5 bg-slate-50/50">
@@ -192,12 +206,31 @@ export const ChatThread: React.FC<ChatThreadProps> = ({
               {/* Embedded Places Grid / Cards if any */}
               {msg.places && msg.places.length > 0 && (
                 <div className="space-y-2 mt-1">
-                  <div className="flex items-center justify-between text-xs text-slate-500 font-medium px-1">
-                    <span className="flex items-center gap-1.5">
-                      <MapPin className="w-3.5 h-3.5 text-blue-600" />
-                      Referenced Locations ({msg.places.length})
+                  <div className="flex items-center justify-between gap-2 text-xs text-slate-500 font-medium px-1">
+                    <span className="flex items-center gap-1.5 min-w-0 truncate">
+                      <MapPin className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+                      <span className="truncate">
+                        Referenced Locations ({msg.places.length})
+                      </span>
                     </span>
-                    <span className="text-[11px] text-slate-400">Plotted on map</span>
+                    <button
+                      type="button"
+                      onClick={() => handleExportPlaces(msg.id, msg.places!)}
+                      title="Exporter cette liste de lieux au format GPX"
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white hover:bg-blue-50 text-blue-700 border border-blue-200 text-[11px] font-medium transition whitespace-nowrap shrink-0 cursor-pointer"
+                    >
+                      {exportedPlacesMsgId === msg.id ? (
+                        <>
+                          <Check className="w-3 h-3 text-emerald-600" />
+                          <span>GPX exporté</span>
+                        </>
+                      ) : (
+                        <>
+                          <Download className="w-3 h-3" />
+                          <span>Exporter en GPX</span>
+                        </>
+                      )}
+                    </button>
                   </div>
                   <div className="grid gap-2 sm:grid-cols-1">
                     {msg.places.map((place) => (

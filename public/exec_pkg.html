@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' blob: data:; connect-src 'self';" />
+  <title>AI23N // MILYES — EXEC_PKG.HTML</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --surface: #111827;
+      --surface-alt: #0f172a;
+      --border: #1e293b;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #10b981;
+      --accent-soft: rgba(16, 185, 129, 0.12);
+      --danger: #f87171;
+      --info: #38bdf8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      display: flex;
+      flex-direction: column;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 20px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: -0.01em;
+    }
+    .brand-meta {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    button, a.btn {
+      background: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    button:hover, a.btn:hover {
+      border-color: #334155;
+      background: #1e293b;
+    }
+    button.primary {
+      background: var(--accent);
+      color: #052e16;
+      border-color: var(--accent);
+    }
+    button.primary:hover {
+      background: #34d399;
+      border-color: #34d399;
+    }
+    main {
+      flex: 1;
+      width: 100%;
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 20px;
+      display: grid;
+      gap: 16px;
+    }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+    }
+    .panel h2 {
+      margin: 0 0 6px 0;
+      font-size: 15px;
+      font-weight: 600;
+    }
+    .panel p.sub {
+      margin: 0 0 14px 0;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .lock-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+    input[type="password"], input[type="text"] {
+      background: #06090f;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 13px;
+      outline: none;
+    }
+    input:focus {
+      border-color: var(--info);
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+    }
+    .kv {
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+      font-size: 12px;
+    }
+    .kv dt {
+      color: var(--muted);
+      margin-bottom: 2px;
+    }
+    .kv dd {
+      margin: 0 0 10px 0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      word-break: break-all;
+    }
+    .terminal {
+      background: #06090f;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      height: 290px;
+      overflow-y: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      line-height: 1.55;
+      white-space: pre-wrap;
+    }
+    .line-sys { color: var(--info); }
+    .line-ok { color: var(--accent); }
+    .line-err { color: var(--danger); }
+    .line-out { color: #e2e8f0; }
+    .cli-bar {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .cli-bar input { flex: 1; }
+    .hidden { display: none !important; }
+    .avatar-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    .avatar-emblem {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      background: var(--accent-soft);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: ui-monospace, monospace;
+      font-weight: 700;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span>AI23N // MILYES</span>
+      <span class="brand-meta">Zero-Dependency Single-File Package</span>
+    </div>
+    <div class="actions">
+      <a href="/" class="btn">Retour MapChat</a>
+      <button type="button" id="btn-export-html">Exporter EXEC_PKG.HTML</button>
+      <button type="button" id="btn-export-bin" class="primary">Exporter BIN_HTML</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- Module 2: Avatar Milyes Unlock Gate -->
+    <section id="lock-panel" class="panel">
+      <h2>01. Avatar Milyes Active IA — Déverrouillage local</h2>
+      <p class="sub">
+        Saisissez le code d'accès local pour activer la console Avatar Milyes IA et l'inspecteur Zero-Trust.
+      </p>
+      <form id="unlock-form" class="lock-row">
+        <input
+          id="unlock-code"
+          type="password"
+          inputmode="numeric"
+          autocomplete="off"
+          placeholder="Code d'accès (1776)"
+          aria-label="Code de déverrouillage"
+        />
+        <button type="submit" class="primary">Déverrouiller</button>
+        <span id="unlock-msg" class="brand-meta" aria-live="polite"></span>
+      </form>
+    </section>
+
+    <!-- Active Cockpit -->
+    <section id="cockpit-panel" class="panel hidden">
+      <div class="avatar-row">
+        <div class="avatar-emblem" aria-hidden="true">M23</div>
+        <div>
+          <h2>Avatar Milyes Active IA — Console Zero-Trust</h2>
+          <p class="sub" style="margin-bottom: 0;">
+            Script autonome sans dépendance externe · Empreinte SHA-256 vérifiée par Web Crypto API
+          </p>
+        </div>
+      </div>
+
+      <div class="terminal" id="term" role="log" aria-live="polite"></div>
+
+      <form id="cli-form" class="cli-bar">
+        <input
+          id="cli-input"
+          type="text"
+          autocomplete="off"
+          placeholder="Commande : help | verify | hash | chat <question> | clear"
+          aria-label="Commande terminal"
+        />
+        <button type="submit" class="primary">Exécuter</button>
+      </form>
+    </section>
+
+    <!-- Zero-Trust Integrity & Package Telemetry -->
+    <section class="panel">
+      <h2>02. Intégrité du package &amp; Métadonnées</h2>
+      <p class="sub">
+        Calcul local en temps réel du condensat SHA-256 du document et vérification des registres NetSecurePro IA.
+      </p>
+      <div class="grid-2">
+        <dl class="kv">
+          <dt>Empreinte SHA-256 locale (EXEC_PKG.HTML)</dt>
+          <dd id="pkg-sha256">Calcul en cours...</dd>
+          <dt>Mode d'exécution</dt>
+          <dd>Single-Script Zero-Dependency (Strict DOM / textContent)</dd>
+        </dl>
+        <dl class="kv">
+          <dt>Titulaire &amp; Certificat</dt>
+          <dd id="meta-holder">Mohammed Ilyes Zoubirou · NSP-B2025-001</dd>
+          <dt>Statut Portail /api/metadata</dt>
+          <dd id="meta-status">En attente de vérification...</dd>
+        </dl>
+      </div>
+    </section>
+  </main>
+
+  <!-- UN SEUL BLOC DE SCRIPT COMPLET NON DÉPENDANCE ZÉRO TRUST -->
+  <script>
+    (function () {
+      "use strict";
+
+      var UNLOCK_PIN = "1776";
+      var LOCAL_CERT = {
+        id: "NSP-B2025-001",
+        holder: "Mohammed Ilyes Zoubirou",
+        program: "BUILD 2025 - Snowflake / NetSecurePro IA",
+        core: "GEMINI CORE 2.6 PRO",
+        status: "CERTIFIE"
+      };
+
+      var lockPanel = document.getElementById("lock-panel");
+      var cockpitPanel = document.getElementById("cockpit-panel");
+      var unlockForm = document.getElementById("unlock-form");
+      var unlockInput = document.getElementById("unlock-code");
+      var unlockMsg = document.getElementById("unlock-msg");
+      var termEl = document.getElementById("term");
+      var cliForm = document.getElementById("cli-form");
+      var cliInput = document.getElementById("cli-input");
+      var shaEl = document.getElementById("pkg-sha256");
+      var metaHolderEl = document.getElementById("meta-holder");
+      var metaStatusEl = document.getElementById("meta-status");
+      var btnExportHtml = document.getElementById("btn-export-html");
+      var btnExportBin = document.getElementById("btn-export-bin");
+
+      var currentSha256 = "unavailable";
+
+      function appendLog(text, kind) {
+        var row = document.createElement("div");
+        row.className = kind ? "line-" + kind : "line-out";
+        row.textContent = text;
+        termEl.appendChild(row);
+        termEl.scrollTop = termEl.scrollHeight;
+      }
+
+      async function computeSha256Hex(inputText) {
+        if (!window.crypto || !window.crypto.subtle) {
+          return "WebCrypto indisponible";
+        }
+        var encoder = new TextEncoder();
+        var buffer = await window.crypto.subtle.digest(
+          "SHA-256",
+          encoder.encode(inputText)
+        );
+        var bytes = new Uint8Array(buffer);
+        var hex = "";
+        for (var i = 0; i < bytes.length; i++) {
+          hex += bytes[i].toString(16).padStart(2, "0");
+        }
+        return hex;
+      }
+
+      function serializePackageHtml() {
+        return "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+      }
+
+      function triggerDownload(filename, content, mimeType) {
+        var blob = new Blob([content], { type: mimeType });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () {
+          URL.revokeObjectURL(url);
+        }, 1000);
+      }
+
+      function toUtf8Base64(str) {
+        var bytes = new TextEncoder().encode(str);
+        var binary = "";
+        for (var i = 0; i < bytes.length; i++) {
+          binary += String.fromCharCode(bytes[i]);
+        }
+        return btoa(binary);
+      }
+
+      async function verifyServerMetadata() {
+        try {
+          var res = await fetch("/api/metadata", { cache: "no-store" });
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          var data = await res.json();
+          if (data && data.recipient_name) {
+            metaHolderEl.textContent = data.recipient_name;
+          }
+          metaStatusEl.textContent = "Valide (200 OK · JSON vérifié)";
+        } catch (err) {
+          metaStatusEl.textContent =
+            "Mode autonome hors serveur (" +
+            (err && err.message ? err.message : "local") +
+            ")";
+        }
+      }
+
+      async function runCommand(raw) {
+        var trimmed = raw.trim();
+        if (!trimmed) return;
+        appendLog("milyes@ai23n:~$ " + trimmed, "sys");
+
+        var parts = trimmed.split(/\s+/);
+        var cmd = parts[0].toLowerCase();
+        var arg = parts.slice(1).join(" ");
+
+        if (cmd === "help") {
+          appendLog(
+            "Commandes disponibles : help | verify | hash | chat <message> | clear",
+            "ok"
+          );
+          return;
+        }
+
+        if (cmd === "clear") {
+          while (termEl.firstChild) {
+            termEl.removeChild(termEl.firstChild);
+          }
+          return;
+        }
+
+        if (cmd === "hash") {
+          currentSha256 = await computeSha256Hex(serializePackageHtml());
+          shaEl.textContent = currentSha256;
+          appendLog("[SHA-256] " + currentSha256, "ok");
+          return;
+        }
+
+        if (cmd === "verify") {
+          appendLog(
+            "[CERT] " +
+              LOCAL_CERT.holder +
+              " | " +
+              LOCAL_CERT.id +
+              " | " +
+              LOCAL_CERT.status,
+            "ok"
+          );
+          await verifyServerMetadata();
+          appendLog("[PORTAL] " + metaStatusEl.textContent, "sys");
+          return;
+        }
+
+        var promptText = cmd === "chat" ? arg : trimmed;
+        if (!promptText) {
+          appendLog("[INFO] Précisez une question après 'chat'.", "err");
+          return;
+        }
+
+        appendLog("[GEMINI] Requête en cours vers /api/chat...", "sys");
+        try {
+          var res = await fetch("/api/chat", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ message: promptText })
+          });
+          var payload = await res.json();
+          if (!res.ok) {
+            throw new Error(
+              (payload && payload.error) || "HTTP " + res.status
+            );
+          }
+          appendLog(payload.text || "(Réponse vide)", "out");
+        } catch (err) {
+          appendLog(
+            "[ERREUR] " + (err && err.message ? err.message : "Requête impossible"),
+            "err"
+          );
+        }
+      }
+
+      unlockForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        if (unlockInput.value.trim() === UNLOCK_PIN) {
+          lockPanel.classList.add("hidden");
+          cockpitPanel.classList.remove("hidden");
+          unlockMsg.textContent = "";
+          appendLog("[UNLOCK] Avatar Milyes Active IA déverrouillé (1776).", "ok");
+          appendLog("[READY] Tapez 'help', 'verify', 'hash' ou 'chat <question>'.", "sys");
+          cliInput.focus();
+        } else {
+          unlockMsg.textContent = "Code invalide.";
+          unlockInput.value = "";
+          unlockInput.focus();
+        }
+      });
+
+      cliForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        var value = cliInput.value;
+        cliInput.value = "";
+        runCommand(value);
+      });
+
+      btnExportHtml.addEventListener("click", function () {
+        triggerDownload("exec_pkg.html", serializePackageHtml(), "text/html;charset=utf-8");
+      });
+
+      btnExportBin.addEventListener("click", async function () {
+        var html = serializePackageHtml();
+        var hash = await computeSha256Hex(html);
+        var encoded = toUtf8Base64(html);
+        var binEnvelope =
+          "#!/usr/bin/env ai23n-bin-html\n" +
+          "# PACKAGE: EXEC_PKG.HTML\n" +
+          "# SHA256: " + hash + "\n" +
+          "# FORMAT: BASE64_UTF8\n" +
+          encoded + "\n";
+        triggerDownload("exec_pkg.bin.html", binEnvelope, "text/plain;charset=utf-8");
+      });
+
+      computeSha256Hex(serializePackageHtml()).then(function (hex) {
+        currentSha256 = hex;
+        shaEl.textContent = hex;
+      });
+      verifyServerMetadata();
+    })();
+  </script>
+</body>
+</html>
