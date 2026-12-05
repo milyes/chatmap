@@ -1,0 +1,6 @@
+{
+  "name": "Interactive Map Chatbot",
+  "description": "An interactive map-based chatbot using real-time Google Maps and search data to answer location-specific questions.",
+  "requestFramePermissions": ["geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
